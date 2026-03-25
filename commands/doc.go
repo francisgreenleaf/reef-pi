@@ -14,11 +14,14 @@
 //     - application/json
 //
 //     Security:
-//     - basic
+//     - bearerAuth
 //
 //    SecurityDefinitions:
-//    basic:
-//      type: basic
+//    bearerAuth:
+//      type: apiKey
+//      name: Authorization
+//      in: header
+//      description: Use "Bearer <token>" with a token issued by POST /auth/token.
 //
 // swagger:meta
 

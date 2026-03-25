@@ -4,7 +4,89 @@
     "description": "@openapi:info",
     "version": "0.0.1"
   },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "paths": {
+    "/auth/signin": {
+      "post": {
+        "description": "Sign in to reef-pi using username and password.",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Create a browser session.",
+        "operationId": "authSignIn",
+        "parameters": [
+          {
+            "description": "reef-pi username and password",
+            "name": "credentials",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/credentials"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/signout": {
+      "get": {
+        "description": "Clear the current browser session cookie.",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Clear the current browser session.",
+        "operationId": "authSignOut",
+        "responses": {
+          "200": {}
+        },
+        "security": []
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "description": "Exchange reef-pi credentials for a bearer token suitable for agent access.",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Issue a bearer token.",
+        "operationId": "authToken",
+        "parameters": [
+          {
+            "description": "reef-pi username and password",
+            "name": "credentials",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/credentials"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/tokenResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": []
+      }
+    },
     "/api/admin/poweroff": {
       "post": {
         "description": "Shut down the raspberry pi.",
@@ -3002,6 +3084,14 @@
       }
     }
   },
+  "securityDefinitions": {
+    "bearerAuth": {
+      "type": "apiKey",
+      "description": "Use \"Bearer <token>\" with a token issued by POST /auth/token.",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
   "definitions": {
     "AdafruitIO": {
       "type": "object",
@@ -3491,6 +3581,21 @@
         }
       },
       "x-go-name": "Credentials",
+      "x-go-package": "github.com/reef-pi/reef-pi/controller/utils"
+    },
+    "tokenResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "x-go-name": "Token"
+        },
+        "token_type": {
+          "type": "string",
+          "x-go-name": "TokenType"
+        }
+      },
+      "x-go-name": "TokenResponse",
       "x-go-package": "github.com/reef-pi/reef-pi/controller/utils"
     },
     "dashboard": {

@@ -38,11 +38,53 @@ func (r *ReefPi) API() error {
 }
 
 func (r *ReefPi) UnAuthenticatedAPI(router *mux.Router) {
+	// swagger:operation POST /auth/signin Auth authSignIn
+	// Create a browser session.
+	// Sign in to reef-pi using username and password.
+	//---
+	//parameters:
+	// - in: body
+	//   name: credentials
+	//   description: reef-pi username and password
+	//   required: true
+	//   schema:
+	//    $ref: '#/definitions/credentials'
+	//responses:
+	// 200:
+	//  description: OK
+	// 401:
+	//  description: Unauthorized
 	router.HandleFunc("/auth/signin", r.a.SignIn).Methods("POST")
+
+	// swagger:operation POST /auth/token Auth authToken
+	// Issue a bearer token.
+	// Exchange reef-pi credentials for a bearer token suitable for agent access.
+	//---
+	//parameters:
+	// - in: body
+	//   name: credentials
+	//   description: reef-pi username and password
+	//   required: true
+	//   schema:
+	//    $ref: '#/definitions/credentials'
+	//responses:
+	// 200:
+	//  description: OK
+	//  schema:
+	//   $ref: '#/definitions/tokenResponse'
+	// 401:
+	//  description: Unauthorized
+	router.HandleFunc("/auth/token", r.a.IssueToken).Methods("POST")
+
+	// swagger:route GET /auth/signout Auth authSignOut
+	// Clear the current browser session.
+	// Clear the current browser session cookie.
+	// responses:
+	//  200:
 	router.HandleFunc("/auth/signout", r.a.SignOut).Methods("GET")
 }
 
-// Authenticated API using the BasicAuth middleware
+// Authenticated API using session-cookie or bearer-token auth
 func (r *ReefPi) AuthenticatedAPI(router *mux.Router) {
 	http.Handle("/api/", r.a.Authenticate(router.ServeHTTP))
 
